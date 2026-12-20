@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Claude Code status line: model · dir · branch/worktree · context bar · plan limits.
+# Reads session JSON on stdin (code.claude.com/docs/en/statusline).
+# On a Max plan the dollar cost is notional, so this shows the 5h/7d limits instead.
+input=$(cat)
+IFS=$'\x1f' read -r model cwd pct five week wt < <(jq -r '
+  def n: if type=="number" then (floor|tostring) else "" end;
+  [ (.model.display_name // "?"),
+    (.workspace.current_dir // .cwd // ""),
+    (.context_window.used_percentage // 0 | n),
+    (.rate_limits.five_hour.used_percentage // "" | n),
+    (.rate_limits.seven_day.used_percentage // "" | n),
+    (.worktree.name // .workspace.git_worktree // "")
+  ] | join("\u001f")' <<<"$input")
+pct=${pct:-0}
+G=$'\033[32m'; Y=$'\033[33m'; R=$'\033[31m'; D=$'\033[2m'; X=$'\033[0m'
+if [ "$pct" -ge 80 ]; then C=$R; elif [ "$pct" -ge 60 ]; then C=$Y; else C=$G; fi
+f=$((pct / 10)); [ "$f" -gt 10 ] && f=10
+printf -v fill "%${f}s"; printf -v pad "%$((10 - f))s"
+bar="${fill// /█}${pad// /░}"
+branch=$(git -C "$cwd" branch --show-current 2>/dev/null)
+loc="${cwd##*/}"
+[ -n "$branch" ] && loc="$loc ${D}on${X} $branch"
+[ -n "$wt" ] && loc="$loc ${D}[wt:$wt]${X}"
+limits=""
+[ -n "$five" ] && limits=" ${D}│${X} 5h ${five}%"
+[ -n "$week" ] && limits="$limits ${D}·${X} 7d ${week}%"
+printf '%s %s│%s %s %s%s %s%%%s%s\n' "$model" "$D" "$X" "$loc" "$C" "$bar" "$pct" "$X" "$limits"
