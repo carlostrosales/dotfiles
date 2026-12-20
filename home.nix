@@ -18,6 +18,7 @@ in
     jq        # json on the command line
     lazygit
     neovim
+    just      # project task runner: every repo exposes `just check`
     # the font everything renders in
     nerd-fonts.hack
   ] ++ [
@@ -51,6 +52,14 @@ in
       c = "claude";
       co = "codex --profile safe";
     };
+  };
+
+  # Per-project toolchains: entering a repo with an .envrc loads its flake dev shell.
+  # nix-direnv caches the shell, so re-entering is instant and it survives GC.
+  programs.direnv = {
+    enable = true;
+    nix-direnv.enable = true;
+    silent = true;
   };
 
   programs.git = {
