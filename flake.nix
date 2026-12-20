@@ -15,9 +15,16 @@
 
     # Fast-moving tools (coding agents) come from unstable; everything else stays on 26.05.
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+
+    # Third-party agent skills, pinned to a commit in flake.lock.
+    # Update with: nix flake update agent-skills
+    agent-skills = {
+      url = "github:addyosmani/agent-skills";
+      flake = false;
+    };
   };
 
-  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs, nixpkgs-unstable }:
+  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs, nixpkgs-unstable, ... }:
     let
       # The one username line to change if this isn't your machine.
       # bootstrap.sh offers to rewrite this for you if your macOS username differs.
@@ -40,7 +47,10 @@
             # Rename any pre-existing file HM wants to manage to <name>.backup
             # instead of aborting the activation on a collision.
             home-manager.backupFileExtension = "backup";
-            home-manager.extraSpecialArgs = { inherit user pkgs-unstable; };
+            home-manager.extraSpecialArgs = {
+              inherit user pkgs-unstable;
+              agent-skills = inputs.agent-skills;
+            };
             home-manager.users.${user} = import ./home.nix;
           }
         ];
