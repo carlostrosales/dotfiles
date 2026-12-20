@@ -49,7 +49,7 @@ in
       pull = "git pull";
       m = "git switch main";
       c = "claude";
-      co = "codex --full-auto";
+      co = "codex --profile safe";
     };
   };
 

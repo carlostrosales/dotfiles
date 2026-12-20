@@ -52,10 +52,39 @@ let
   agentFiles = lib.listToAttrs (map (a: lib.nameValuePair ".claude/agents/${a}.md" {
     source = "${agent-skills}/agents/${a}.md";
   }) packAgents);
+
+  # Codex guardrails, the counterpart of Claude's settings.json deny list + sandbox.
+  # Lives in its own profile file because ~/.codex/config.toml is written by the
+  # Codex app (state). Selected with `codex --profile safe` (the `co` alias).
+  # Generated so the absolute paths are right on every machine (Mac and atlas).
+  codexSafeProfile = let h = config.home.homeDirectory; in ''
+    # Managed by ~/.dotfiles/agents.nix — edit there, then rebuild.
+    approval_policy = "on-request"
+    default_permissions = "guarded"
+    check_for_update_on_startup = false   # Nix pins and updates Codex
+
+    [permissions.guarded]
+    description = "Workspace writes; credentials hidden; network per :workspace"
+    extends = ":workspace"
+
+    [permissions.guarded.filesystem]
+    "${h}/.ssh" = "deny"
+    "${h}/.aws" = "deny"
+    "${h}/.kube" = "deny"
+    "${h}/.gnupg" = "deny"
+    "${h}/.docker/config.json" = "deny"
+    "${h}/.npmrc" = "deny"
+    "${h}/.claude.json" = "deny"
+
+    [shell_environment_policy]
+    inherit = "all"
+    ignore_default_excludes = false       # strip *KEY*, *SECRET*, *TOKEN* vars from commands
+  '';
 in
 {
   home.file =
     skillsInto ".claude/skills"    # Claude Code
     // skillsInto ".agents/skills" # Codex (user scope)
-    // agentFiles;
+    // agentFiles
+    // { ".codex/safe.config.toml".text = codexSafeProfile; };
 }
