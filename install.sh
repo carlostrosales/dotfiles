@@ -57,7 +57,7 @@ link_file "$DOTFILES/common/.aliases.sh" "$HOME/.aliases"
 link_file "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
 link_file "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
 
-# Neovim, wezterm, herdr, and the AI-agent configs under home/ are managed
+# Neovim, ghostty, herdr, and the AI-agent configs under home/ are managed
 # by home-manager (see home.nix), so they are not symlinked here.
 
 echo "Setup complete! Restart your shell."

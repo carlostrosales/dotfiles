@@ -1,0 +1,7 @@
+# Docs: https://ghostty.org/docs/config
+font-family = Hack Nerd Font
+font-size = 15
+theme = Rose Pine Moon
+background-opacity = 0.6
+background-blur = 20
+macos-titlebar-style = transparent

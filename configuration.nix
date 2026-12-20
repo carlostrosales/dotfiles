@@ -64,12 +64,12 @@
     ];
     casks = [
       # Existing casks
-      "aerospace"
+      # "aerospace"
       "ngrok"
       "stats"
       "tailscale-app"
       # Added via Nix
-      "wezterm"
+      "ghostty"
       "claude-code"
     ];
   };
