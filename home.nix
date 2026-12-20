@@ -1,4 +1,4 @@
-{ config, pkgs, user, ... }:
+{ config, pkgs, pkgs-unstable, user, ... }:
 
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
@@ -18,9 +18,17 @@ in
     neovim
     # the font everything renders in
     nerd-fonts.hack
+  ] ++ [
+    # coding agents, pinned by flake.lock; update with `nix flake update nixpkgs-unstable`
+    pkgs-unstable.claude-code
+    pkgs-unstable.codex
   ];
   fonts.fontconfig.enable = true;
-  home.sessionVariables.EDITOR = "nvim";
+  home.sessionVariables = {
+    EDITOR = "nvim";
+    # Nix owns the claude binary (read-only store path), so its self-updater must stay off.
+    DISABLE_AUTOUPDATER = "1";
+  };
   home.sessionPath = [
   "$HOME/.local/bin"
   ];
@@ -31,7 +39,6 @@ in
     syntaxHighlighting.enable = true;  # commands turn green when valid
     initContent = ''
       bindkey '^f' autosuggest-accept
-      export PATH="$HOME/.local/bin:$PATH"
     '';
     shellAliases = {
       ".." = "cd ..";
@@ -39,9 +46,27 @@ in
       push = "git push";
       pull = "git pull";
       m = "git switch main";
-      cc = "claude --dangerously-skip-permissions";
+      c = "claude";
       co = "codex --full-auto";
     };
+  };
+
+  programs.git = {
+    enable = true;
+    settings = {
+      user.name = "Carlos Rosales";
+      # GitHub no-reply address: commits link to the account without exposing a real email
+      user.email = "51688663+carlostrosales@users.noreply.github.com";
+      init.defaultBranch = "main";
+      pull.rebase = true;
+      push.autoSetupRemote = true;
+    };
+    # Personal files that should never land in any repo
+    ignores = [
+      ".DS_Store"
+      ".claude/settings.local.json"
+      "CLAUDE.local.md"
+    ];
   };
 
   programs.starship = {

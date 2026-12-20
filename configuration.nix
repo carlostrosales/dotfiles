@@ -70,7 +70,7 @@
       "tailscale-app"
       # Added via Nix
       "ghostty"
-      "claude-code"
+      # claude-code now comes from nixpkgs-unstable in home.nix
     ];
   };
 }

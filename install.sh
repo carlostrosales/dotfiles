@@ -54,7 +54,6 @@ echo "Linking dotfiles..."
 link_file "$DOTFILES/bash/.bashrc" "$HOME/.bashrc"
 link_file "$DOTFILES/bash/.bash_profile" "$HOME/.bash_profile"
 link_file "$DOTFILES/common/.aliases.sh" "$HOME/.aliases"
-link_file "$DOTFILES/git/.gitconfig" "$HOME/.gitconfig"
 link_file "$DOTFILES/tmux/.tmux.conf" "$HOME/.tmux.conf"
 
 # Neovim, ghostty, herdr, and the AI-agent configs under home/ are managed

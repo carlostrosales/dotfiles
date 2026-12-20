@@ -12,13 +12,20 @@
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
 
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
+
+    # Fast-moving tools (coding agents) come from unstable; everything else stays on 26.05.
+    nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
   };
 
-  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs }:
+  outputs = inputs@{ self, nix-darwin, nix-homebrew, home-manager, nixpkgs, nixpkgs-unstable }:
     let
       # The one username line to change if this isn't your machine.
       # bootstrap.sh offers to rewrite this for you if your macOS username differs.
       user = "carlosrosales";
+      pkgs-unstable = import nixpkgs-unstable {
+        system = "aarch64-darwin";
+        config.allowUnfree = true; # claude-code is unfree
+      };
     in
     {
       darwinConfigurations."mac" = nix-darwin.lib.darwinSystem {
@@ -33,7 +40,7 @@
             # Rename any pre-existing file HM wants to manage to <name>.backup
             # instead of aborting the activation on a collision.
             home-manager.backupFileExtension = "backup";
-            home-manager.extraSpecialArgs = { inherit user; };
+            home-manager.extraSpecialArgs = { inherit user pkgs-unstable; };
             home-manager.users.${user} = import ./home.nix;
           }
         ];
