@@ -9,11 +9,13 @@
       "Read(~/.codex/auth.json)",
       "Read(~/.claude.json)",
       "Read(**/.env)",
-      "Read(**/.env.*)",
-      "Read(!.env.example)",
       "Bash(sudo *)",
       "Bash(git push --force *)",
-      "Bash(git push -f *)"
+      "Bash(git push -f *)",
+      "Read(**/.env.local)",
+      "Read(**/.env.*.local)",
+      "Read(**/.env.production)",
+      "Read(**/.env.development)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -39,15 +41,36 @@
     },
     "credentials": {
       "files": [
-        { "path": "~/.aws", "mode": "deny" },
-        { "path": "~/.kube", "mode": "deny" },
-        { "path": "~/.npmrc", "mode": "deny" },
-        { "path": "~/.docker/config.json", "mode": "deny" },
-        { "path": "~/.codex/auth.json", "mode": "deny" }
+        {
+          "path": "~/.aws",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.kube",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.npmrc",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.docker/config.json",
+          "mode": "deny"
+        },
+        {
+          "path": "~/.codex/auth.json",
+          "mode": "deny"
+        }
       ],
       "envVars": [
-        { "name": "GITHUB_TOKEN", "mode": "deny" },
-        { "name": "GH_TOKEN", "mode": "deny" }
+        {
+          "name": "GITHUB_TOKEN",
+          "mode": "deny"
+        },
+        {
+          "name": "GH_TOKEN",
+          "mode": "deny"
+        }
       ]
     }
   },
@@ -65,16 +88,36 @@
   "theme": "auto",
   "voiceEnabled": true,
   "modelSettings": {
-    "claude-opus-5-5": { "autoCompactWindow": "auto" },
-    "claude-fable-5-2": { "autoCompactWindow": 1000000 },
-    "claude-sonnet-5-5": { "autoCompactWindow": 1000000 },
-    "claude-haiku-5-5": { "autoCompactWindow": 1000000 },
-    "claude-fable-5-1": { "autoCompactWindow": 1000000 },
-    "claude-sonnet-5": { "autoCompactWindow": 1000000 },
-    "claude-opus-5": { "autoCompactWindow": 1000000 },
-    "claude-fable-5": { "autoCompactWindow": 1000000 },
-    "claude-opus-4-8": { "autoCompactWindow": 1000000 },
-    "claude-opus-4-7": { "autoCompactWindow": 1000000 }
+    "claude-opus-5-5": {
+      "autoCompactWindow": "auto"
+    },
+    "claude-fable-5-2": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-haiku-5-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5-1": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-sonnet-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-fable-5": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-8": {
+      "autoCompactWindow": 1000000
+    },
+    "claude-opus-4-7": {
+      "autoCompactWindow": 1000000
+    }
   },
   "hooks": {
     "SessionStart": [

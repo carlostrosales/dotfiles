@@ -60,6 +60,7 @@ in
     enable = true;
     nix-direnv.enable = true;
     silent = true;
+    config.whitelist.prefix = [ "${config.home.homeDirectory}/dev" ];
   };
 
   programs.git = {
