@@ -6,6 +6,29 @@
 #   sudo apt-get install -y zsh bubblewrap socat
 #   - bubblewrap + socat: Claude Code's Linux sandbox. settings.json sets
 #     sandbox.failIfUnavailable, so Claude refuses to start without them.
+#
+# Ubuntu 24.04+ AppArmor blocks bubblewrap's user namespaces ("loopback: Failed
+# RTM_NEWADDR"). Allow it for bwrap only (permanent; don't disable the sysctl globally):
+#   sudo tee /etc/apparmor.d/bwrap >/dev/null <<'EOF'
+#   abi <abi/4.0>,
+#   include <tunables/global>
+#   profile bwrap /usr/bin/bwrap flags=(unconfined) {
+#     userns,
+#     include if exists <local/bwrap>
+#   }
+#   EOF
+#   sudo apparmor_parser -r /etc/apparmor.d/bwrap
+# The Nix claude-code wrapper runs its OWN bubblewrap from /nix/store, so allow that too
+# (the glob survives bubblewrap updates):
+#   sudo tee /etc/apparmor.d/bwrap-nix >/dev/null <<'EOF'
+#   abi <abi/4.0>,
+#   include <tunables/global>
+#   profile bwrap-nix /nix/store/*-bubblewrap-*/bin/bwrap flags=(unconfined) {
+#     userns,
+#     include if exists <local/bwrap-nix>
+#   }
+#   EOF
+#   sudo apparmor_parser -r /etc/apparmor.d/bwrap-nix
 { config, lib, pkgs, ... }:
 
 {
