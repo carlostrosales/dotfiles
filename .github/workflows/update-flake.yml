@@ -1,0 +1,71 @@
+# Weekly: update flake inputs, prove both machines still evaluate, open a PR.
+# Nothing changes on any machine until the PR is merged and ./rebuild.sh is run.
+name: update-flake
+
+on:
+  schedule:
+    - cron: "17 14 * * 1"   # Mondays 14:17 UTC (08:17 Chicago)
+  workflow_dispatch:         # run it now from the Actions tab or `gh workflow run update-flake`
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      NIXPKGS_ALLOW_UNFREE: "1"   # claude-code is unfree
+    steps:
+      - uses: actions/checkout@v6
+      - uses: DeterminateSystems/determinate-nix-action@v3
+
+      - name: Agent versions before
+        id: before
+        run: |
+          for p in claude-code codex; do
+            echo "$p=$(nix eval --impure --raw --inputs-from . "nixpkgs-unstable#$p.version")" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Update all inputs
+        run: nix flake update 2>&1 | tee /tmp/update.log
+
+      - name: Both machines still evaluate
+        run: |
+          nix eval --raw .#darwinConfigurations.mac.system.drvPath
+          echo
+          nix eval --raw '.#homeConfigurations."carlos@atlas".activationPackage.drvPath'
+
+      - name: Write PR body
+        id: body
+        run: |
+          {
+            echo 'text<<BODY_EOF'
+            echo 'Weekly `nix flake update`. Both `mac` and `carlos@atlas` evaluate on the new lock.'
+            echo
+            echo '| Agent | Before | After |'
+            echo '| --- | --- | --- |'
+            for p in claude-code codex; do
+              old=$([ "$p" = claude-code ] && echo "${{ steps.before.outputs.claude-code }}" || echo "${{ steps.before.outputs.codex }}")
+              new=$(nix eval --impure --raw --inputs-from . "nixpkgs-unstable#$p.version")
+              echo "| $p | $old | $new |"
+            done
+            echo
+            echo '<details><summary>nix flake update output</summary>'
+            echo
+            echo '```'
+            cat /tmp/update.log
+            echo '```'
+            echo '</details>'
+            echo
+            echo 'After merging: `git pull && ./rebuild.sh` on the Mac, then on atlas.'
+            echo 'BODY_EOF'
+          } >> "$GITHUB_OUTPUT"
+
+      - uses: peter-evans/create-pull-request@v8
+        with:
+          branch: chore/flake-update
+          commit-message: "chore: nix flake update"
+          title: "chore: weekly nix flake update"
+          body: ${{ steps.body.outputs.text }}
+          delete-branch: true
