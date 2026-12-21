@@ -43,6 +43,8 @@ in
     syntaxHighlighting.enable = true;  # commands turn green when valid
     initContent = ''
       bindkey '^f' autosuggest-accept
+      # Allow '# comments' in pasted commands (zsh treats # literally by default).
+      setopt interactive_comments
     '';
     shellAliases = {
       ".." = "cd ..";
