@@ -1,4 +1,4 @@
-{ config, pkgs, pkgs-unstable, user, ... }:
+{ config, lib, pkgs, pkgs-unstable, user, ... }:
 
 let
   dotfiles = "${config.home.homeDirectory}/.dotfiles";
@@ -8,7 +8,7 @@ in
   imports = [ ./agents.nix ];
 
   home.username = user;
-  home.homeDirectory = "/Users/${user}";
+  home.homeDirectory = if pkgs.stdenv.isDarwin then "/Users/${user}" else "/home/${user}";
   home.stateVersion = "24.11";
   home.packages = with pkgs; [
     # cli i use constantly
@@ -19,14 +19,15 @@ in
     lazygit
     neovim
     just      # project task runner: every repo exposes `just check`
-    # the font everything renders in
+  ] ++ lib.optionals pkgs.stdenv.isDarwin [
+    # the font everything renders in (the Mac is where the terminal runs)
     nerd-fonts.hack
   ] ++ [
     # coding agents, pinned by flake.lock; update with `nix flake update nixpkgs-unstable`
     pkgs-unstable.claude-code
     pkgs-unstable.codex
   ];
-  fonts.fontconfig.enable = true;
+  fonts.fontconfig.enable = pkgs.stdenv.isDarwin;
   home.sessionVariables = {
     EDITOR = "nvim";
     # Nix owns the claude binary (read-only store path), so its self-updater must stay off.
@@ -95,8 +96,9 @@ in
   };
 
   # Edit-in-place: the real file stays in my repo, ~/.config just points at it.
-  home.file.".config/ghostty".source =
-    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/ghostty";
+  home.file.".config/ghostty" = lib.mkIf pkgs.stdenv.isDarwin {
+    source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/ghostty";
+  };
   home.file.".config/nvim".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/home/.config/nvim";
   home.file.".config/herdr".source =
