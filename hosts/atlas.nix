@@ -29,6 +29,15 @@
 #   }
 #   EOF
 #   sudo apparmor_parser -r /etc/apparmor.d/bwrap-nix
+#
+# Telemetry backend (Phase 9): Docker + otel-lgtm, exposed via Tailscale Serve.
+#   sudo apt-get install -y docker.io docker-compose-v2
+#   (do NOT add carlos to the docker group: that is root-equivalent, and
+#    agents run as carlos. Use sudo; Claude's settings deny `sudo *`.)
+#   sudo docker compose -f ~/.dotfiles/hosts/atlas/otel/compose.yaml up -d
+#   sudo tailscale serve --bg --tcp 4317 tcp://localhost:4317
+#   sudo tailscale serve --bg --tcp 4318 tcp://localhost:4318
+#   sudo tailscale serve --bg 3000     # Grafana at https://atlas.<tailnet>.ts.net
 { config, lib, pkgs, ... }:
 
 {

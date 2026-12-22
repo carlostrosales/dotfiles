@@ -1,0 +1,27 @@
+# Agent telemetry backend on atlas: one grafana/otel-lgtm container
+# (OpenTelemetry Collector -> Prometheus / Loki / Tempo -> Grafana).
+#
+# Deploy / update (from atlas):
+#   sudo docker compose -f ~/.dotfiles/hosts/atlas/otel/compose.yaml up -d
+#
+# Ports bind to 127.0.0.1 only. Docker publishes ports past ufw, so binding
+# to localhost is what keeps them off the LAN. Tailscale Serve then exposes
+# them to the tailnet only (see hosts/atlas.nix).
+name: otel
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:0.43.0   # pinned; bump deliberately
+    restart: unless-stopped           # comes back after reboots and crashes
+    ports:
+      - "127.0.0.1:3000:3000"   # Grafana UI
+      - "127.0.0.1:4317:4317"   # OTLP gRPC  (Claude Code)
+      - "127.0.0.1:4318:4318"   # OTLP HTTP  (Codex)
+    volumes:
+      - lgtm-data:/data         # metrics, logs, traces, Grafana users/dashboards
+    environment:
+      PROMETHEUS_EXTRA_ARGS: "--storage.tsdb.retention.time=180d"
+      LOKI_EXTRA_ARGS: "-store.retention=90d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem"
+
+volumes:
+  lgtm-data:
