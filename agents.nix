@@ -57,6 +57,9 @@ let
   # Lives in its own profile file because ~/.codex/config.toml is written by the
   # Codex app (state). Selected with `codex --profile safe` (the `co` alias).
   # Generated so the absolute paths are right on every machine (Mac and atlas).
+  # Telemetry collector on atlas (Phase 9), reached over Tailscale from every machine.
+  otlpHttp = "http://atlas.tailffe20a.ts.net:4318";
+
   codexSafeProfile = let h = config.home.homeDirectory; in ''
     # Managed by ~/.dotfiles/agents.nix — edit there, then rebuild.
     approval_policy = "on-request"
@@ -79,6 +82,20 @@ let
     [shell_environment_policy]
     inherit = "all"
     ignore_default_excludes = false       # strip *KEY*, *SECRET*, *TOKEN* vars from commands
+
+    # Telemetry -> otel-lgtm on atlas (hosts/atlas/otel), over Tailscale.
+    # Counts, tokens, tool calls; never the text of prompts.
+    [otel]
+    environment = "personal"
+    log_user_prompt = false
+
+    [otel.exporter.otlp-http]
+    endpoint = "${otlpHttp}/v1/logs"
+    protocol = "binary"
+
+    [otel.metrics_exporter.otlp-http]
+    endpoint = "${otlpHttp}/v1/metrics"
+    protocol = "binary"
   '';
 in
 {
