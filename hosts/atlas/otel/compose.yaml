@@ -19,6 +19,8 @@ services:
       - "127.0.0.1:4318:4318"   # OTLP HTTP  (Codex)
     volumes:
       - lgtm-data:/data         # metrics, logs, traces, Grafana users/dashboards
+      - ./dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/custom.yaml:ro
+      - ./dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/custom:ro
     environment:
       PROMETHEUS_EXTRA_ARGS: "--storage.tsdb.retention.time=180d"
       LOKI_EXTRA_ARGS: "-store.retention=90d -compactor.retention-enabled=true -compactor.delete-request-store=filesystem"
