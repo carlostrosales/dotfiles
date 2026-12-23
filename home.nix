@@ -32,6 +32,9 @@ in
     EDITOR = "nvim";
     # Nix owns the claude binary (read-only store path), so its self-updater must stay off.
     DISABLE_AUTOUPDATER = "1";
+    # Prometheus only accepts cumulative counters; Codex sends delta unless told
+    # otherwise, and has no config.toml key for it. (Claude: settings.json env.)
+    OTEL_EXPORTER_OTLP_METRICS_TEMPORALITY_PREFERENCE = "cumulative";
   };
   home.sessionPath = [
   "$HOME/.local/bin"

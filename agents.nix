@@ -53,13 +53,13 @@ let
     source = "${agent-skills}/agents/${a}.md";
   }) packAgents);
 
+  # Telemetry collector on atlas (Phase 9), reached over Tailscale from every machine.
+  otlpHttp = "http://atlas.tailffe20a.ts.net:4318";
+
   # Codex guardrails, the counterpart of Claude's settings.json deny list + sandbox.
   # Lives in its own profile file because ~/.codex/config.toml is written by the
   # Codex app (state). Selected with `codex --profile safe` (the `co` alias).
   # Generated so the absolute paths are right on every machine (Mac and atlas).
-  # Telemetry collector on atlas (Phase 9), reached over Tailscale from every machine.
-  otlpHttp = "http://atlas.tailffe20a.ts.net:4318";
-
   codexSafeProfile = let h = config.home.homeDirectory; in ''
     # Managed by ~/.dotfiles/agents.nix — edit there, then rebuild.
     approval_policy = "on-request"
@@ -82,9 +82,13 @@ let
     [shell_environment_policy]
     inherit = "all"
     ignore_default_excludes = false       # strip *KEY*, *SECRET*, *TOKEN* vars from commands
+  '';
 
-    # Telemetry -> otel-lgtm on atlas (hosts/atlas/otel), over Tailscale.
-    # Counts, tokens, tool calls; never the text of prompts.
+  # [otel] goes in the user-level ~/.codex/config.toml, where Codex documents it, so
+  # it applies with or without `--profile safe`. That file is Codex's own (it writes trusted projects etc.), so
+  # we don't own it; we keep one marked block in it, rewritten on every rebuild.
+  codexOtelBlock = ''
+    # >>> managed by ~/.dotfiles/agents.nix (telemetry) >>>
     [otel]
     environment = "personal"
     log_user_prompt = false
@@ -96,9 +100,23 @@ let
     [otel.metrics_exporter.otlp-http]
     endpoint = "${otlpHttp}/v1/metrics"
     protocol = "binary"
+    # <<< managed by ~/.dotfiles/agents.nix (telemetry) <<<
   '';
 in
 {
+  home.activation.codexOtel = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    f="$HOME/.codex/config.toml"
+    run mkdir -p "$HOME/.codex"
+    run touch "$f"
+    # drop the old managed block, then append the current one
+    run sed -i.bak '/^# >>> managed by ~\/.dotfiles\/agents.nix (telemetry) >>>$/,/^# <<< managed by ~\/.dotfiles\/agents.nix (telemetry) <<<$/d' "$f"
+    if grep -q '^\[otel' "$f"; then
+      echo "codexOtel: $f already has an unmanaged [otel] table; not adding ours" >&2
+    else
+      printf '\n%s' ${lib.escapeShellArg codexOtelBlock} >> "$f"
+    fi
+  '';
+
   home.file =
     skillsInto ".claude/skills"    # Claude Code
     // skillsInto ".agents/skills" # Codex (user scope)
