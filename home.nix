@@ -26,6 +26,8 @@ in
     # coding agents, pinned by flake.lock; update with `nix flake update nixpkgs-unstable`
     pkgs-unstable.claude-code
     pkgs-unstable.codex
+    # read-only diff reviewer for agent changes (lazygit is for staging/committing)
+    pkgs-unstable.hunk
   ];
   fonts.fontconfig.enable = pkgs.stdenv.isDarwin;
   home.sessionVariables = {
