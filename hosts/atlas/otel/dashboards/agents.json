@@ -162,7 +162,7 @@
         "type": "prometheus",
         "uid": "prometheus"
       },
-      "description": "",
+      "description": "Counted since 22 Dec 2026, 18:00: earlier counters were not stored.",
       "gridPos": {
         "x": 12,
         "y": 0,
@@ -315,7 +315,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (model)(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cost_usd | __error__=\"\" [$__interval]))",
+          "expr": "sum by (model)(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cost_usd | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "{{model}}"
         }
@@ -323,6 +323,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
+          "min": 0,
           "custom": {
             "drawStyle": "bars",
             "fillOpacity": 70,
@@ -369,7 +370,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap input_tokens | __error__=\"\" [$__interval]))",
+          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap input_tokens | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "input"
         },
@@ -379,7 +380,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap output_tokens | __error__=\"\" [$__interval]))",
+          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap output_tokens | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "output"
         },
@@ -389,7 +390,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cache_read_tokens | __error__=\"\" [$__interval]))",
+          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cache_read_tokens | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "cache read"
         },
@@ -399,7 +400,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cache_creation_tokens | __error__=\"\" [$__interval]))",
+          "expr": "sum(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cache_creation_tokens | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "cache write"
         }
@@ -407,6 +408,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
             "drawStyle": "bars",
             "fillOpacity": 70,
@@ -453,7 +455,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(sum_over_time({service_name=~\"codex.*\"} | event_name=\"codex.sse_event\" | event_kind=\"response.completed\" | unwrap input_token_count | __error__=\"\" [$__interval]))",
+          "expr": "sum(sum_over_time({service_name=~\"codex.*\"} | event_name=\"codex.sse_event\" | event_kind=\"response.completed\" | unwrap input_token_count | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "input (incl. cached)"
         },
@@ -463,7 +465,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum(sum_over_time({service_name=~\"codex.*\"} | event_name=\"codex.sse_event\" | event_kind=\"response.completed\" | unwrap output_token_count | __error__=\"\" [$__interval]))",
+          "expr": "sum(sum_over_time({service_name=~\"codex.*\"} | event_name=\"codex.sse_event\" | event_kind=\"response.completed\" | unwrap output_token_count | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
           "legendFormat": "output"
         }
@@ -471,6 +473,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "min": 0,
           "custom": {
             "drawStyle": "bars",
             "fillOpacity": 70,
@@ -503,7 +506,7 @@
         "type": "loki",
         "uid": "loki"
       },
-      "description": "Claude only: Codex does not report which machine it ran on.",
+      "description": "Claude only: Codex does not report which machine it ran on. 'not reported' = Claude events that carried no host name.",
       "gridPos": {
         "x": 12,
         "y": 12,
@@ -517,14 +520,15 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "sum by (host_name)(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | unwrap cost_usd | __error__=\"\" [$__interval]))",
+          "expr": "sum by (machine)(sum_over_time({service_name=~\"claude-code.*\"} | event_name=\"api_request\" | label_format machine=`{{if .host_name}}{{.host_name}}{{else}}not reported{{end}}` | unwrap cost_usd | __error__=\"\" [$__interval] offset -$__interval))",
           "queryType": "range",
-          "legendFormat": "{{host_name}}"
+          "legendFormat": "{{machine}}"
         }
       ],
       "fieldConfig": {
         "defaults": {
           "unit": "currencyUSD",
+          "min": 0,
           "custom": {
             "drawStyle": "bars",
             "fillOpacity": 70,
@@ -579,7 +583,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "displayName": "${__field.labels.tool_name}"
         },
         "overrides": []
       },
@@ -625,7 +630,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "displayName": "${__field.labels.decision} · ${__field.labels.source}"
         },
         "overrides": []
       },
@@ -671,7 +677,8 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "short"
+          "unit": "short",
+          "displayName": "${__field.labels.tool_name} · ${__field.labels.decision}"
         },
         "overrides": []
       },
